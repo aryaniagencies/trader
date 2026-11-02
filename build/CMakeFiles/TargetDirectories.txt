@@ -1,0 +1,3 @@
+/workspaces/trader/build/CMakeFiles/trader.dir
+/workspaces/trader/build/CMakeFiles/edit_cache.dir
+/workspaces/trader/build/CMakeFiles/rebuild_cache.dir
