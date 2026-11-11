@@ -92,4 +92,52 @@ The protocol is deliberately small and versionable. Validate every command and a
 - Expiry checks receive the exchange-local date and minutes after midnight; the default cutoff is 15:15 local time and must be set according to the broker/exchange rules. No background scheduler invokes the cutoff automatically yet.
 - Multi-leg orders are sequential, not atomic. A failed later leg triggers best-effort cancellation of earlier working orders; already-filled legs require separate recovery.
 - `stop()` cancels working orders but intentionally leaves positions open. Call `square_off_all()` explicitly when the operational policy requires liquidation.
-- Run `ctest --test-dir build --output-on-failure` after building. Persistence, reconnect/backoff, and broker certification are still needed before unattended operation.
+- Run `ctest --test-dir build --output-on-failure` after building. Persistence, reconnect/backoff, and broker certification are still needed before unattended operationsd
+
+## HOW THIS ACTUALLY WORKS
+
+Big picture
+This is a C++20 trading-system scaffold. Its central boundary is: strategy logic proposes desired positions; the Trader decides whether and how to turn those targets into orders.
+
+
+The browser connection is separate from the scheduler-to-worker connection. Both bind to loopback, on different ports.
+
+Modules
+Startup and configuration — main.cpp
+The same executable runs in either scheduler or analyzer role. In scheduler mode, it reads strategy and broker settings from environment variables, selects the paper or Zerodha adapter, creates the Trader and WebSocket server, then starts the Scheduler. Analyzer mode connects to the scheduler’s worker port.
+
+Shared data model and interfaces — types.hpp, broker.hpp, market_data_provider.hpp
+These define the common vocabulary: ticks, historical bars, target candidates, orders, fills, positions, risk limits, and F&O contracts. The Broker interface combines market-data access with connection, polling, order, and optional margin operations. This lets the Trader and Scheduler work with either broker implementation.
+
+Scheduler and worker coordination — scheduler.cpp, scheduler.hpp
+The Scheduler owns the main trading loop and coordinates the broker, Trader, web server, and Analyzer workers. It fetches history, partitions configured symbols across workers, and sends each worker its configuration and historical bars. It also polls broker updates and market data once per cycle, routes ticks to the appropriate worker, and passes returned analysis results to the Trader.
+
+Analysis and strategy logic — analyzer.cpp, business_logic.cpp, business_logic.hpp
+Analyzer initializes the strategy with its assigned symbols and history, calls strategy callbacks for ticks and timers, and wraps valid proposals in an AnalysisResult. BusinessLogic is the extension point for a real strategy. As currently implemented, its callbacks return no candidates, so the scaffold does not generate trading signals on its own.
+
+Order management and risk — trader.cpp, trader.hpp
+The Trader owns runtime positions and active orders. It checks each analysis result’s schema, strategy ID, sequence, and freshness; interprets candidates as desired signed target quantities; and accounts for positions and remaining working orders to calculate the order delta. Before submission it checks symbol scope, quantity and lot size, capital or margin, and configured risk limits. It tracks cumulative fills and calculates realized and unrealized P&L. It also contains F&O utilities, including Greeks, strike selection, expiry/rollover hooks, and hedging helpers; these are not automatically scheduled by the main loop.
+
+Broker adapters — paper_broker.cpp, kite_broker.cpp, kite_broker.hpp
+PaperBroker accepts orders for demonstration but supplies no market data. KiteBroker implements the Zerodha REST integration for historical data, quote polling, order operations, updates, and margin queries. For non-paper brokers, order submission is gated by the live-orders setting.
+
+Scheduler/worker wire format — text_protocol.cpp, text_protocol.hpp
+Worker communication uses UTF-8 text blocks with BEGIN, escaped key=value fields, and END. The protocol encodes initialization data, ticks, and analysis results. The Scheduler assigns a shared increasing sequence to results from all workers before the Trader sees them.
+
+Browser monitoring — websocket_server.cpp, web/index.html
+The server listens on 127.0.0.1:8765; the browser page connects to it and can subscribe to receive ticks. It is a small monitoring interface, not an order-entry UI. The worker TCP endpoint defaults to 127.0.0.1:8766.
+
+Support and tests — log.hpp, tests/test_trader.cpp, CMakeLists.txt
+Logging is a small header-only utility. CMake builds the trader executable and a test target covering areas such as lifecycle, analysis handoff, fill accounting, risk limits, F&O helpers, and protocol round trips.
+
+Control flow at runtime
+Start the scheduler. It loads configuration, creates the selected broker, and initializes and starts the Trader. It also launches the WebSocket server.
+Prepare worker inputs. The Scheduler fetches historical bars, starts its worker thread pool, and accepts Analyzer processes connecting over TCP. It assigns each worker a disjoint subset of the configured symbols and corresponding history.
+Initialize each worker. The worker builds an Analyzer and BusinessLogic, initializes them with the received configuration and history, then replies that it is ready.
+Poll and dispatch. Each scheduler cycle polls order updates and market data. Updates go to the Trader; each tick is also published to WebSocket subscribers, passed to the Trader for marking positions and recalculating P&L, and sent to the worker responsible for that symbol. The Scheduler also sends timer events to workers.
+Analyze and return proposals. A worker passes a tick or timer event to Analyzer, which invokes the relevant strategy callback and packages any candidates into an AnalysisResult. Results travel back over the worker’s persistent TCP connection.
+Validate and trade. The Scheduler sequences each result and sends it to the Trader. The Trader checks it again, computes the difference between the requested target and projected position, applies risk checks, then submits accepted orders through the broker.
+Reconcile fills. Later broker polls report order updates. The Trader applies new cumulative fills to positions, removes completed orders, and updates P&L.
+One implementation detail: although Analyzer has an on_bar callback, the current Scheduler sends workers ticks and timer events; historical bars are supplied during initialization, not streamed as live bar events.
+
+Also, with the defaults, the paper broker produces no ticks and the base BusinessLogic produces no candidates, so the system starts but does not make trading decisions until market data and strategy logic are implemented or configured.

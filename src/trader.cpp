@@ -7,8 +7,8 @@
 #include <charconv>
 #include <cmath>
 #include <cstdint>
+#include <ctime>
 #include <limits>
-#include <numbers>
 #include <sstream>
 #include <utility>
 
@@ -72,15 +72,21 @@ std::optional<std::chrono::system_clock::time_point> expiry_time_utc(const std::
         !parse_part(date.data() + 8, date.data() + 10, day_value)) {
         return std::nullopt;
     }
-    const std::chrono::year_month_day expiry_date{
-        std::chrono::year{year_value}, std::chrono::month{month_value}, std::chrono::day{day_value}};
-    if (!expiry_date.ok()) {
+    std::tm expiry_tm{};
+    expiry_tm.tm_year = year_value - 1900;
+    expiry_tm.tm_mon = month_value - 1;
+    expiry_tm.tm_mday = day_value;
+    expiry_tm.tm_hour = 10;
+    expiry_tm.tm_min = 0;
+    expiry_tm.tm_sec = 0;
+    expiry_tm.tm_isdst = 0;
+
+    const auto expiry_epoch = timegm(&expiry_tm);
+    if (expiry_epoch == -1) {
         return std::nullopt;
     }
 
-    // Indian exchange expiry is treated as 15:30 IST (10:00 UTC).
-    const auto expiry = std::chrono::sys_days{expiry_date} + std::chrono::hours{10};
-    return std::chrono::system_clock::time_point{expiry};
+    return std::chrono::system_clock::from_time_t(expiry_epoch);
 }
 
 bool valid_positive(double value)
@@ -281,7 +287,7 @@ std::vector<OrderResult> Trader::consume_analysis_result(const AnalysisResult& r
                 continue;
             }
             register_contract(*candidate.option_contract);
-            if (!contracts_.contains(candidate.symbol)) {
+            if (contracts_.find(candidate.symbol) == contracts_.end()) {
                 decisions.push_back({false, "option contract failed Trader-side contract validation", {}});
                 continue;
             }
@@ -573,7 +579,7 @@ void Trader::apply_fill(const OrderIntent& order, int quantity, double price)
             position.entry_price = price;
         }
     }
-    position.mark_price = latest_prices_.contains(key) ? latest_prices_.at(key) : price;
+    position.mark_price = latest_prices_.find(key) != latest_prices_.end() ? latest_prices_.at(key) : price;
     if (position.quantity == 0) {
         state_.current_positions.erase(key);
     }

@@ -194,7 +194,7 @@ bool read_message(boost::asio::ip::tcp::socket& socket, TextMessage& message)
         std::getline(input, line);
         if (!started) {
             constexpr std::string_view prefix = "BEGIN ";
-            if (!line.starts_with(prefix) || line.size() == prefix.size()) {
+            if (line.compare(0, prefix.size(), prefix) != 0 || line.size() == prefix.size()) {
                 return false;
             }
             message = {};

@@ -247,16 +247,31 @@ void test_futures_options_helpers()
     contract.lot_size = 25;
     contract.underlying_price = 100.0;
     contract.option_market_price = 10.0;
-    const auto valuation_time = std::chrono::system_clock::time_point{
-        std::chrono::sys_days{std::chrono::year{2026} / std::chrono::October / 1}};
+    std::tm oct_2026{};
+    oct_2026.tm_year = 2026 - 1900;
+    oct_2026.tm_mon = 9;
+    oct_2026.tm_mday = 1;
+    oct_2026.tm_hour = 10;
+    oct_2026.tm_min = 0;
+    oct_2026.tm_sec = 0;
+    oct_2026.tm_isdst = 0;
+    const auto valuation_time = std::chrono::system_clock::from_time_t(timegm(&oct_2026));
     const auto greeks = algo.calculate_greeks(contract, 0.06, valuation_time);
     assert(greeks);
     assert(greeks->delta > 0.0 && greeks->delta < 1.0);
     assert(greeks->gamma > 0.0);
     assert(greeks->implied_volatility > 0.0);
+
+    std::tm jan_2027{};
+    jan_2027.tm_year = 2027 - 1900;
+    jan_2027.tm_mon = 0;
+    jan_2027.tm_mday = 1;
+    jan_2027.tm_hour = 10;
+    jan_2027.tm_min = 0;
+    jan_2027.tm_sec = 0;
+    jan_2027.tm_isdst = 0;
     assert(!algo.calculate_greeks(contract, 0.06,
-                                  std::chrono::system_clock::time_point{
-                                      std::chrono::sys_days{std::chrono::year{2027} / std::chrono::January / 1}}));
+                                  std::chrono::system_clock::from_time_t(timegm(&jan_2027))));
 
     algo.register_contract(contract);
     const trader::OrderIntent leg{"NFO", "NIFTY-OPT", trader::Side::buy, 25, 10.0,
@@ -288,7 +303,7 @@ void test_text_protocol_round_trip()
     const auto encoded_tick = trader::encode_market_tick(tick);
     const auto wire_tick = trader::encode_message(encoded_tick);
     assert(wire_tick.find("BEGIN TICK\n") == 0);
-    assert(wire_tick.ends_with("END\n"));
+    assert(wire_tick.size() >= 4 && wire_tick.rfind("END\n") == wire_tick.size() - 4);
     assert(wire_tick.find("%7C") != std::string::npos);
     assert(wire_tick.find("%0A") != std::string::npos);
     trader::MarketTick decoded_tick;

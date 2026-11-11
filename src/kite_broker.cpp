@@ -305,7 +305,7 @@ bool KiteBroker::connect()
     const std::set<std::string> intervals{
         "minute", "3minute", "5minute", "10minute", "15minute", "30minute", "60minute", "day"};
     if (requested_symbols_.empty() || history_days_ <= 0 || default_exchange_.empty() ||
-        !intervals.contains(history_interval_) ||
+        intervals.find(history_interval_) == intervals.end() ||
         (product_ != "CNC" && product_ != "MIS" && product_ != "NRML")) {
         log(LogLevel::error, "invalid Zerodha symbol, history, exchange, or product configuration");
         return false;
