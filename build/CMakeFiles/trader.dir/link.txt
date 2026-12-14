@@ -1,1 +1,1 @@
-/usr/bin/c++ CMakeFiles/trader.dir/src/main.cpp.o -o trader  /usr/lib/x86_64-linux-gnu/libssl.so /usr/lib/x86_64-linux-gnu/libcrypto.so 
+/usr/bin/c++ -fsanitize=address,undefined -fno-omit-frame-pointer -g CMakeFiles/trader.dir/src/main.cpp.o -o trader  /usr/lib/x86_64-linux-gnu/libssl.so /usr/lib/x86_64-linux-gnu/libcrypto.so /usr/lib/libta-lib.so -lm 

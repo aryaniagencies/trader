@@ -45,10 +45,41 @@ enum class OrderStatus {
     rejected,
 };
 
-struct OrderIntent {
+template <typename T>
+struct ThreadQueue {
+    std::mutex mtx;
+    std::queue<T> q;
+
+    void push(T item) {
+        std::lock_guard<std::mutex> lock(mtx);
+        q.push(std::move(item));
+    }
+
+    bool pop(T& out) {
+        std::lock_guard<std::mutex> lock(mtx);
+        if (q.empty()) return false;
+        out = std::move(q.front());
+        q.pop();
+        return true;
+    }
+};
+
+struct Ticker {
+    std::string symbol;
+    double price = 0.0;
+};
+
+struct TradeSignal {
+    std::string account_id;
+    std::string symbol;
+    int side = 0;      // e.g. +1 buy, -1 sell
+    double qty = 0.0;
+};
+
+struct Order {
     std::string exchange;
     std::string symbol;
-    Side side{Side::buy};
+    int side;
     int quantity{};
     double limit_price{};
     OrderType type{OrderType::limit};
@@ -95,7 +126,7 @@ struct StrategyConfig {
 };
 
 struct ActiveOrder {
-    OrderIntent intent;
+    Order intent;
     OrderStatus status{OrderStatus::pending};
     int cumulative_filled_quantity{};
     double cumulative_fill_notional{};

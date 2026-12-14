@@ -6,5 +6,5 @@ CXX_DEFINES = -DBOOST_ERROR_CODE_HEADER_ONLY
 
 CXX_INCLUDES = -I/workspaces/trader/include
 
-CXX_FLAGS = -w
+CXX_FLAGS = -fsanitize=address,undefined -fno-omit-frame-pointer -g -w
 
