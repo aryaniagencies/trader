@@ -132,6 +132,7 @@ CMakeFiles/trader.dir/src/main.cpp.o: /workspaces/trader/src/main.cpp \
   /usr/include/c++/13/bits/stl_multiset.h \
   /usr/include/c++/13/bits/stl_numeric.h \
   /usr/include/c++/13/bits/stl_pair.h \
+  /usr/include/c++/13/bits/stl_queue.h \
   /usr/include/c++/13/bits/stl_raw_storage_iter.h \
   /usr/include/c++/13/bits/stl_relops.h \
   /usr/include/c++/13/bits/stl_set.h \
@@ -218,6 +219,7 @@ CMakeFiles/trader.dir/src/main.cpp.o: /workspaces/trader/src/main.cpp \
   /usr/include/c++/13/pstl/glue_memory_defs.h \
   /usr/include/c++/13/pstl/glue_numeric_defs.h \
   /usr/include/c++/13/pstl/pstl_config.h \
+  /usr/include/c++/13/queue \
   /usr/include/c++/13/random \
   /usr/include/c++/13/ratio \
   /usr/include/c++/13/regex \
@@ -396,6 +398,7 @@ CMakeFiles/trader.dir/src/main.cpp.o: /workspaces/trader/src/main.cpp \
   /usr/include/rpc/netdb.h \
   /usr/include/sched.h \
   /usr/include/signal.h \
+  /usr/include/sqlite3.h \
   /usr/include/stdc-predef.h \
   /usr/include/stdint.h \
   /usr/include/stdio.h \
@@ -659,10 +662,21 @@ CMakeFiles/trader.dir/src/main.cpp.o: /workspaces/trader/src/main.cpp \
   /workspaces/trader/include/trader/filters.hpp \
   /workspaces/trader/include/trader/indicators.hpp \
   /workspaces/trader/include/trader/log.hpp \
+  /workspaces/trader/include/trader/main_module.hpp \
+  /workspaces/trader/include/trader/optionschainanalyzer.hpp \
+  /workspaces/trader/include/trader/sqlite.hpp \
+  /workspaces/trader/include/trader/trader.hpp \
+  /workspaces/trader/include/trader/types.hpp \
   /workspaces/trader/include/uri-parser/include/parser.hpp
 
 
 /workspaces/trader/include/uri-parser/include/parser.hpp:
+
+/workspaces/trader/include/trader/types.hpp:
+
+/workspaces/trader/include/trader/optionschainanalyzer.hpp:
+
+/workspaces/trader/include/trader/main_module.hpp:
 
 /workspaces/trader/include/trader/log.hpp:
 
@@ -772,8 +786,6 @@ CMakeFiles/trader.dir/src/main.cpp.o: /workspaces/trader/src/main.cpp \
 
 /usr/include/x86_64-linux-gnu/c++/13/bits/opt_random.h:
 
-/usr/include/x86_64-linux-gnu/c++/13/bits/ctype_inline.h:
-
 /usr/include/x86_64-linux-gnu/c++/13/bits/c++io.h:
 
 /workspaces/trader/include/kitepp/kite/portfolio.hpp:
@@ -804,15 +816,15 @@ CMakeFiles/trader.dir/src/main.cpp.o: /workspaces/trader/src/main.cpp \
 
 /usr/include/x86_64-linux-gnu/bits/iscanonical.h:
 
-/usr/include/features.h:
-
-/usr/include/c++/13/string:
-
 /usr/include/x86_64-linux-gnu/bits/stdint-intn.h:
 
 /usr/include/c++/13/stdlib.h:
 
 /usr/include/c++/13/bits/stl_algobase.h:
+
+/usr/include/x86_64-linux-gnu/c++/13/bits/ctype_inline.h:
+
+/usr/include/c++/13/queue:
 
 /usr/include/c++/13/pstl/pstl_config.h:
 
@@ -926,6 +938,10 @@ CMakeFiles/trader.dir/src/main.cpp.o: /workspaces/trader/src/main.cpp \
 
 /usr/include/openssl/obj_mac.h:
 
+/usr/include/x86_64-linux-gnu/bits/types/timer_t.h:
+
+/usr/include/c++/13/tr1/poly_hermite.tcc:
+
 /usr/include/c++/13/cassert:
 
 /workspaces/trader/include/trader/analyzer.hpp:
@@ -1007,6 +1023,8 @@ CMakeFiles/trader.dir/src/main.cpp.o: /workspaces/trader/src/main.cpp \
 /usr/include/c++/13/bits/stl_raw_storage_iter.h:
 
 /usr/include/nlohmann/detail/json_custom_base_class.hpp:
+
+/usr/include/c++/13/bits/stl_queue.h:
 
 /usr/include/c++/13/bits/forward_list.h:
 
@@ -1145,6 +1163,8 @@ CMakeFiles/trader.dir/src/main.cpp.o: /workspaces/trader/src/main.cpp \
 /usr/include/c++/13/bits/hash_bytes.h:
 
 /usr/include/c++/13/any:
+
+/workspaces/trader/include/trader/trader.hpp:
 
 /usr/include/alloca.h:
 
@@ -1378,10 +1398,6 @@ CMakeFiles/trader.dir/src/main.cpp.o: /workspaces/trader/src/main.cpp \
 
 /usr/include/c++/13/bits/regex_compiler.tcc:
 
-/usr/include/c++/13/tr1/poly_hermite.tcc:
-
-/usr/include/x86_64-linux-gnu/bits/types/timer_t.h:
-
 /usr/include/c++/13/bits/quoted_string.h:
 
 /usr/include/nlohmann/detail/iterators/iterator_traits.hpp:
@@ -1474,6 +1490,10 @@ CMakeFiles/trader.dir/src/main.cpp.o: /workspaces/trader/src/main.cpp \
 
 /usr/include/nlohmann/detail/meta/identity_tag.hpp:
 
+/usr/include/c++/13/string:
+
+/usr/include/features.h:
+
 /usr/include/ifaddrs.h:
 
 /usr/include/openssl/sha.h:
@@ -1518,6 +1538,12 @@ CMakeFiles/trader.dir/src/main.cpp.o: /workspaces/trader/src/main.cpp \
 
 /usr/include/openssl/core_dispatch.h:
 
+/usr/include/x86_64-linux-gnu/c++/13/bits/os_defines.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/time_t.h:
+
+/usr/include/x86_64-linux-gnu/bits/types/FILE.h:
+
 /usr/include/nlohmann/byte_container_with_subtype.hpp:
 
 /usr/include/nlohmann/detail/conversions/to_json.hpp:
@@ -1535,12 +1561,6 @@ CMakeFiles/trader.dir/src/main.cpp.o: /workspaces/trader/src/main.cpp \
 /usr/include/x86_64-linux-gnu/bits/socket.h:
 
 /usr/include/nlohmann/detail/input/binary_reader.hpp:
-
-/usr/include/x86_64-linux-gnu/c++/13/bits/os_defines.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/FILE.h:
-
-/usr/include/x86_64-linux-gnu/bits/types/time_t.h:
 
 /usr/include/c++/13/list:
 
@@ -1758,6 +1778,10 @@ CMakeFiles/trader.dir/src/main.cpp.o: /workspaces/trader/src/main.cpp \
 
 /usr/include/wctype.h:
 
+/usr/include/sqlite3.h:
+
+/usr/include/uWS/Epoll.h:
+
 /usr/include/stdc-predef.h:
 
 /usr/include/stdlib.h:
@@ -1797,8 +1821,6 @@ CMakeFiles/trader.dir/src/main.cpp.o: /workspaces/trader/src/main.cpp \
 /usr/include/nlohmann/detail/iterators/iter_impl.hpp:
 
 /usr/include/x86_64-linux-gnu/bits/setjmp.h:
-
-/usr/include/uWS/Epoll.h:
 
 /usr/include/c++/13/bits/cpp_type_traits.h:
 
@@ -1946,13 +1968,15 @@ CMakeFiles/trader.dir/src/main.cpp.o: /workspaces/trader/src/main.cpp \
 
 /usr/include/x86_64-linux-gnu/bits/types/clockid_t.h:
 
+/workspaces/trader/include/trader/sqlite.hpp:
+
 /usr/include/x86_64-linux-gnu/bits/types/struct___jmp_buf_tag.h:
 
 /usr/include/c++/13/bits/list.tcc:
 
-/usr/include/features-time64.h:
-
 /usr/include/c++/13/type_traits:
+
+/usr/include/features-time64.h:
 
 /usr/include/x86_64-linux-gnu/bits/types/locale_t.h:
 

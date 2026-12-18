@@ -142,7 +142,7 @@ inline std::vector<double> emafromcloses(const std::vector<double>& values, std:
 }
 
 std::vector<double> calculate_macd(
-    const std::vector<kc::historicalData>& candles,
+    const std::vector<kiteconnect::historicalData>& candles,
     int fast_period = 12,
     int slow_period = 26
 ) {
@@ -199,6 +199,68 @@ std::vector<double> calculate_macd_signal(
 
     return signal;
 }
+
+// Bollinger upper and lower bands, using a rolling close SMA and population standard deviation.
+inline std::vector<double> bollinger_upper(
+    const std::vector<kiteconnect::historicalData>& candles,
+    std::size_t period = 20,
+    double deviations = 2.0) {
+    std::vector<double> out(candles.size(), kNaN);
+    if (period == 0) return out;
+
+    for (std::size_t i = period - 1; i < candles.size(); ++i) {
+        double sum = 0.0;
+        for (std::size_t j = i + 1 - period; j <= i; ++j) {
+            if (std::isnan(candles[j].close)) {
+                sum = kNaN;
+                break;
+            }
+            sum += candles[j].close;
+        }
+        if (std::isnan(sum)) continue;
+
+        const double mean = sum / static_cast<double>(period);
+        double squared_diff_sum = 0.0;
+        for (std::size_t j = i + 1 - period; j <= i; ++j) {
+            const double diff = candles[j].close - mean;
+            squared_diff_sum += diff * diff;
+        }
+        const double stddev = std::sqrt(squared_diff_sum / static_cast<double>(period));
+        out[i] = mean + deviations * stddev;
+    }
+    return out;
+}
+
+inline std::vector<double> bollinger_lower(
+    const std::vector<kiteconnect::historicalData>& candles,
+    std::size_t period = 20,
+    double deviations = 2.0) {
+    std::vector<double> out(candles.size(), kNaN);
+    if (period == 0) return out;
+
+    for (std::size_t i = period - 1; i < candles.size(); ++i) {
+        double sum = 0.0;
+        for (std::size_t j = i + 1 - period; j <= i; ++j) {
+            if (std::isnan(candles[j].close)) {
+                sum = kNaN;
+                break;
+            }
+            sum += candles[j].close;
+        }
+        if (std::isnan(sum)) continue;
+
+        const double mean = sum / static_cast<double>(period);
+        double squared_diff_sum = 0.0;
+        for (std::size_t j = i + 1 - period; j <= i; ++j) {
+            const double diff = candles[j].close - mean;
+            squared_diff_sum += diff * diff;
+        }
+        const double stddev = std::sqrt(squared_diff_sum / static_cast<double>(period));
+        out[i] = mean - deviations * stddev;
+    }
+    return out;
+}
+
 
 // 4. Session VWAP (resets automatically whenever YYYY-MM-DD changes)
 // Note: requires intraday candles with volume > 0 (index symbols like NIFTY 50 have 0 volume).

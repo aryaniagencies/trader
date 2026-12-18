@@ -27,7 +27,9 @@ namespace filters {
 
     bool rsicheck(int volume, double rsi) {
 
-        if(volume>50000 && rsi>71) return true;
+        if(volume>50000 && rsi>71) {
+            cout << "Stock passed with a volume of " << volume << " and RSI of " << rsi << "\n";
+            return true;}
 
         return false;
 
@@ -35,7 +37,10 @@ namespace filters {
 
     bool macd(double macd, double signal) {
 
-        if(macd>signal) return true;
+        if(macd>signal) {
+            cout << "MACD passed with a value of " << macd << " and signal of " << signal << "\n";
+            return true;
+        }
 
         return false;
 

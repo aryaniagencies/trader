@@ -94,6 +94,7 @@ trader: CMakeFiles/trader.dir/src/main.cpp.o
 trader: CMakeFiles/trader.dir/build.make
 trader: /usr/lib/x86_64-linux-gnu/libssl.so
 trader: /usr/lib/x86_64-linux-gnu/libcrypto.so
+trader: /usr/lib/x86_64-linux-gnu/libsqlite3.so
 trader: /usr/lib/libta-lib.so
 trader: CMakeFiles/trader.dir/link.txt
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/workspaces/trader/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable trader"

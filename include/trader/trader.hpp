@@ -11,8 +11,6 @@
 
 namespace kc=kiteconnect;
 
-class trader {
-
 struct PnlSnapshot {
     double realized{};
     double unrealized{};
@@ -21,7 +19,8 @@ struct PnlSnapshot {
 
 class Trader {
 public:
-    Trader(std::string apikey=cfg.apikey, std::string apisecret=cfg.apisecret, bool runordont) {
+
+    Trader(std::string apikey=cfg.apikey, std::string apisecret=cfg.apisecret, bool runordont=false):Kite(cfg.apikey) {
 
         if(!runordont) return;
 
@@ -43,8 +42,6 @@ public:
             string reqtoken = wait_for_request_token(2431);
 
             cfg.accesstoken = Kite.generateSession(reqtoken, cfg.apisecret).tokens.accessToken;
-
-            //
 
         }
 
@@ -167,7 +164,7 @@ public:
 private:
 
     kc::kite Kite;
-    std::string apikey, apisecret;
+    std::string apikey, apisecret, accesstoken;
 
     static std::string position_key(const std::string& exchange, const std::string& symbol);
     bool validate_config() const;
